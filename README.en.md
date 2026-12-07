@@ -251,3 +251,4 @@ npm run core:build && npm run test:app
 
 - Licensed under **[GPL-3.0-only](LICENSE)**. Because AuraCore links [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) (GPL-3.0) directly as a Go library, redistributions of this project or derivative works must comply with GPL-3.0.
 - Built on top of **[MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo)** and **[Tauri](https://tauri.app/)**.
+
