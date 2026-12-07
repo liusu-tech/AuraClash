@@ -1,0 +1,191 @@
+name: 构建与测试
+
+# 纯文档改动不跑（macOS、Windows 分钟数很贵）。路径过滤对标签推送不生效，发版不受影响
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: 安装 Linux 依赖
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: npm ci
+      - name: Go 测试
+        working-directory: core
+        run: go vet ./... && go test -race ./...
+      - name: 构建内核
+        run: npm run core:build
+      - name: 前端测试与类型检查
+        run: npm run typecheck && npm test
+      # default 特性打开了 custom-protocol，编译时要把 dist 打进程序
+      - name: 构建前端
+        run: npm run build
+      - name: Rust 测试（含端到端）
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Rust 静态检查
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: 界面自动化测试
+        run: |
+          npx playwright install --with-deps chromium
+          (npx vite --port 1420 &) && sleep 5
+          node scripts/ui-e2e.mjs
+      - name: 上传界面测试失败截图
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-e2e-failures
+          path: ui-e2e-failures/
+          if-no-files-found: ignore
+
+  # 托盘、系统代理、快捷键都有平台分支，只在 Linux 上跑测不到
+  rust-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: 构建内核
+        run: npm run core:build
+      - name: 构建 macOS 防直连助手（隔离测试签名）
+        if: runner.os == 'macOS'
+        run: npm run guard:build
+      - name: 构建前端
+        run: npm run build
+      - name: Rust 测试
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: Rust 静态检查
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+  # 真实界面 + 真实 Rust + 真实内核。Linux 单实例靠 D-Bus，要有会话总线
+  app-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      # 实测的编译目录是隔离的（$AURA_E2E_DIR/target），放在仓库外，免得前端工具去扫描它
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> ../../e2e-work/target
+      - name: 安装 Linux 依赖
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev xvfb dbus-x11 lsof unzip
+      - run: npm ci
+      - name: 构建内核
+        run: npm run core:build
+      - name: 真实应用实测
+        run: AURA_E2E_DIR="$(dirname "$GITHUB_WORKSPACE")/e2e-work" dbus-run-session -- xvfb-run -a npm run test:app
+
+  build:
+    needs: [test, rust-desktop, app-e2e]
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+          - platform: macos-15-intel
+            target: x86_64-apple-darwin
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: 安装 Linux 依赖
+        if: matrix.platform == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - run: npm ci
+      - name: 构建内核
+        run: npm run core:build
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+      - name: 构建 macOS 防直连助手
+        if: runner.os == 'macOS'
+        run: npm run guard:build
+        env:
+          TAURI_TARGET_TRIPLE: ${{ matrix.target }}
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 更新包签名：在仓库 Secrets 中配置 ~/.tauri/auraclash.key 的内容
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          # 运营版：在仓库 Variables 中配置。都不配置时构建的是不需要登录的通用版
+          # AURA_API_BASE：账号服务地址，多个用逗号分开，第一个以后不要改（本机身份按它算）
+          AURA_API_BASE: ${{ vars.AURA_API_BASE }}
+          # 有效期凭证和地址列表的验签公钥：netboard 上运行 php bin/secrets.php lease-public-key
+          AURA_LEASE_PUBLIC_KEY: ${{ vars.AURA_LEASE_PUBLIC_KEY }}
+          # 更新包验签公钥：和上面 TAURI_SIGNING_PRIVATE_KEY 配对的 .pub 文件内容。设置后检查更新走 netboard
+          AURA_UPDATER_PUBKEY: ${{ vars.AURA_UPDATER_PUBKEY }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: AuraClash ${{ github.ref_name }}
+          releaseDraft: true
+          includeUpdaterJson: true
+          args: --target ${{ matrix.target }} --config '{"bundle":{"createUpdaterArtifacts":true}}'

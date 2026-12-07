@@ -1,0 +1,256 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ===== 语义化设计令牌：冷石板工业框架 × 深松青碧 × 琥珀通道 ===== */
+:root {
+  --bg: #eef1f4;
+  --chrome: #e6ebf0;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --surface-3: #e3e8ee;
+  --elevated: #ffffff;
+  --border: #d8dfe6;
+  --border-strong: #bcc6d1;
+  --fg: #151b23;
+  --fg-muted: #4b5563;
+  --fg-subtle: #667382;
+  --accent: #0e7490;
+  --accent-hover: #155e75;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(14, 116, 144, 0.1);
+  --down: #0e7490;
+  --up: #b45309;
+  --good: #15803d;
+  --good-soft: rgba(21, 128, 61, 0.1);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.11);
+  --bad: #be123c;
+  --bad-soft: rgba(190, 18, 60, 0.1);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-pop: 0 8px 24px -6px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #101316;
+  --chrome: #14181c;
+  --surface: #181d22;
+  --surface-2: #1f252c;
+  --surface-3: #283039;
+  --elevated: #1c2228;
+  --border: #2a323b;
+  --border-strong: #3b4652;
+  --fg: #e7ecf1;
+  --fg-muted: #9aa5b2;
+  --fg-subtle: #73808e;
+  --accent: #1ca3b8;
+  --accent-hover: #25b5cb;
+  --accent-fg: #061417;
+  --accent-soft: rgba(28, 163, 184, 0.14);
+  --down: #1ca3b8;
+  --up: #f59e0b;
+  --good: #22c55e;
+  --good-soft: rgba(34, 197, 94, 0.12);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.12);
+  --bad: #f43f5e;
+  --bad-soft: rgba(244, 63, 94, 0.12);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-chrome: var(--chrome);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-elevated: var(--elevated);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-down: var(--down);
+  --color-up: var(--up);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
+  --font-sans: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Segoe UI Variable', 'Segoe UI', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, 'Cascadia Mono', monospace;
+  --radius-card: 10px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+.selectable,
+.cm-editor {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+:root {
+  --scrollbar-thumb: rgba(21, 27, 35, 0.22);
+  --scrollbar-track: transparent;
+}
+
+.dark {
+  --scrollbar-thumb: rgba(231, 236, 241, 0.2);
+  --scrollbar-track: transparent;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* 现代标准滚动条属性（支持 scrollbar-color 时优先原生渲染） */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* 旧版 WebKit/Blink 回落样式，避免与标准属性冲突 */
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--fg-subtle);
+  }
+}
+
+.scroll-stable {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 实体工业框架面（保留类名兼容，去除高饱和毛玻璃与极光模糊） */
+.glass {
+  background: var(--chrome);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* CodeMirror 适配主题 */
+.cm-editor {
+  font-size: 12.5px;
+  height: 100%;
+}
+.cm-editor .cm-gutters {
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+  color: var(--fg-subtle);
+}
+.cm-editor .cm-content {
+  font-family: var(--font-mono);
+}

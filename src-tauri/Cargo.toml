@@ -1,0 +1,93 @@
+[package]
+name = "auraclash"
+version = "0.2.0"
+description = "AuraClash - 基于 mihomo 的下一代代理客户端"
+license = "GPL-3.0-only"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "auraclash_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# 安装包必须打开。关掉时界面会去连 tauri.conf.json 里的 devUrl（本机 1420 端口）。
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+# 只给隔离实测用：连测试用的假隔离服务。安装包不打开
+isolation-test = []
+
+# 登录时的人机验证要算 PBKDF2，调试构建不优化会慢几十倍
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1.0.104"
+aura-guard-engine = { path = "../guard" }
+# 有效期凭证的 Ed25519 验签。rustls 已经在用它，这里不会多编译一份
+aws-lc-rs = { version = "1.18", default-features = false, features = ["aws-lc-sys"] }
+base64 = "0.23.1"
+if-addrs = "0.15.0"
+log = "0.4.34"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+percent-encoding = "2.3.2"
+rand = "0.9.5"
+regex = "1.13.1"
+reqwest = { version = "0.13.3", default-features = false, features = ["rustls", "json", "gzip", "http2", "charset"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+webpki-roots = "1"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+serde_yaml = "0.9.34"
+sha2 = "0.10"
+sysproxy = "0.3.0"
+tauri = { version = "2", features = ["image-png", "image-ico"] }
+tauri-plugin-deep-link = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+tokio = { version = "1.53.3", features = ["full"] }
+url = "2.5.8"
+uuid = { version = "1.20.0", features = ["v4"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native", "windows-native"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+rquickjs = "0.10"
+tauri-plugin-autostart = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
+tauri-plugin-updater = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_JobObjects",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+aura-guard-engine = { path = "../guard", features = ["fake"] }
+
+# 界面外壳不是性能热点，优先压缩体积。panic 保持默认的 unwind，不改成 abort
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
