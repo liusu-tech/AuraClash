@@ -1,9 +1,27 @@
 {
   "name": "auraclash",
+  "description": "基于 mihomo 内核的跨平台代理与分流诊断客户端，支持连接级规则溯源、本地订阅聚合清洗与故障闭合（Fail-Closed）全网防泄漏保护。",
   "private": true,
   "version": "0.2.0",
   "type": "module",
   "license": "GPL-3.0-only",
+  "homepage": "https://github.com/liusu-tech/AuraClash",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liusu-tech/AuraClash.git"
+  },
+  "keywords": [
+    "mihomo",
+    "clash",
+    "proxy",
+    "tauri",
+    "rust",
+    "golang",
+    "vpn",
+    "network-diagnostics",
+    "kill-switch",
+    "cross-platform"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

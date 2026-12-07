@@ -1,7 +1,8 @@
 [package]
 name = "auraclash"
 version = "0.2.0"
-description = "AuraClash - 基于 mihomo 的下一代代理客户端"
+description = "AuraClash - 基于 mihomo 内核的跨平台代理与分流诊断客户端"
+repository = "https://github.com/liusu-tech/AuraClash"
 license = "GPL-3.0-only"
 edition = "2021"
 rust-version = "1.80"

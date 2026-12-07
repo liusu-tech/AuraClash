@@ -44,8 +44,8 @@
       "binaries/aura-core"
     ],
     "category": "Utility",
-    "shortDescription": "基于 mihomo 的下一代代理客户端",
-    "longDescription": "AuraClash：规则命中回溯、订阅聚合清洗、解锁探测与网络体检于一体的 mihomo 图形客户端。",
+    "shortDescription": "基于 mihomo 内核的跨平台代理与分流诊断客户端",
+    "longDescription": "AuraClash：基于 mihomo 内核的跨平台代理客户端，集连接级规则溯源、分流模拟、本地订阅聚合清洗、网络体检与故障闭合（Fail-Closed）全网防泄漏保护于一体。",
     "license": "GPL-3.0-only"
   },
   "plugins": {
